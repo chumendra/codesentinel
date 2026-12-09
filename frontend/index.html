@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORION — Autonomous Multi-Agent System</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233b82f6'/><text x='16' y='21' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>OR</text></svg>" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Goal Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">OR</div>
+        <div>
+          <h1>ORION</h1>
+          <p class="subtitle">Autonomous Research &amp; Action Operator</p>
+        </div>
+      </div>
+
+      <div class="status-cluster">
+        <span id="llmBadge" class="pill pill-muted">Checking LLM...</span>
+        <span id="runStateBadge" class="pill pill-idle">IDLE</span>
+      </div>
+    </header>
+
+    <section class="goal-bar">
+      <form id="goalForm" class="goal-form">
+        <input
+          id="goalInput"
+          type="text"
+          placeholder="Enter a high-level goal (e.g., Compare Flask, Django and FastAPI and recommend one for a beginner.)"
+          required
+          autocomplete="off"
+        />
+        <button id="startBtn" type="submit" class="btn btn-primary">Start Run</button>
+      </form>
+
+      <div class="demo-controls">
+        <span class="demo-label">Presets:</span>
+        <button type="button" class="chip" data-preset="normal">Demo A: Compare Frameworks</button>
+        <button type="button" class="chip" data-preset="failure">Demo B: Tool Failure + Replan</button>
+        <button type="button" class="chip" data-preset="contradiction">Demo C: Contradiction + Verify</button>
+        <button type="button" class="chip" data-preset="approval">HITL: Risky Write Approval</button>
+
+        <span class="active-flags" id="activeFlags"></span>
+      </div>
+    </section>
+
+    <div id="errorBanner" class="error-banner hidden"></div>
+
+    <!-- Main Layout -->
+    <div class="workspace-grid">
+      <!-- Left Sidebar: Metrics & Run History -->
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Run Metrics</h2>
+            <span id="activeRunId" class="mono muted">—</span>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Steps</span>
+              <span id="metricSteps" class="metric-value">0 / 0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Replans</span>
+              <span id="metricReplans" class="metric-value">0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Tool Calls</span>
+              <span id="metricTools" class="metric-value">0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">LLM Calls</span>
+              <span id="metricLlm" class="metric-value">0 / 25</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Elapsed</span>
+              <span id="metricTime" class="metric-value">0.0s</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Success</span>
+              <span id="metricSuccess" class="metric-value">0%</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="panel-header">
+            <h2>Run History</h2>
+            <button id="refreshHistoryBtn" class="btn-icon" title="Refresh history">↻</button>
+          </div>
+          <ul id="historyList" class="history-list">
+            <li class="empty-state">No runs yet.</li>
+          </ul>
+        </section>
+      </aside>
+
+      <!-- Center & Right Content -->
+      <main class="main-content">
+        <!-- Live Task Graph -->
+        <section class="panel graph-panel">
+          <div class="panel-header">
+            <h2>Live Task Graph (DAG)</h2>
+            <div class="legend">
+              <span class="legend-item"><i class="dot dot-pending"></i>pending</span>
+              <span class="legend-item"><i class="dot dot-running"></i>running</span>
+              <span class="legend-item"><i class="dot dot-done"></i>done</span>
+              <span class="legend-item"><i class="dot dot-failed"></i>failed</span>
+              <span class="legend-item"><i class="dot dot-replanned"></i>replanned</span>
+            </div>
+          </div>
+          <div id="dagContainer" class="dag-container">
+            <div class="empty-state">Submit a goal to generate and watch ORION's task graph.</div>
+          </div>
+        </section>
+
+        <!-- Bottom Split: Decision Trace + Final Report -->
+        <div class="bottom-split">
+          <section class="panel trace-panel">
+            <div class="panel-header">
+              <h2>Decision Trace</h2>
+              <span id="eventCount" class="pill pill-muted">0 events</span>
+            </div>
+            <ol id="traceList" class="trace-list">
+              <li class="empty-state">Waiting for agent decisions...</li>
+            </ol>
+          </section>
+
+          <section class="panel report-panel">
+            <div class="panel-header">
+              <h2>Final Report</h2>
+              <button id="downloadReportBtn" class="btn btn-secondary" disabled>Download .md</button>
+            </div>
+            <article id="reportContent" class="report-content">
+              <div class="empty-state">The cited Markdown report will appear here once completed.</div>
+            </article>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Human-in-the-Loop Approval Modal -->
+  <div id="approvalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="pill pill-warn">HUMAN APPROVAL REQUIRED</span>
+        <h3>Safety Gate Triggered</h3>
+      </div>
+      <div class="modal-body">
+        <p><strong>Action:</strong> <span id="approvalAction" class="mono"></span></p>
+        <p><strong>Target:</strong> <span id="approvalTarget" class="mono"></span></p>
+        <p><strong>Reason:</strong> <span id="approvalReason"></span></p>
+      </div>
+      <div class="modal-actions">
+        <button id="denyBtn" class="btn btn-danger">Deny Action</button>
+        <button id="approveBtn" class="btn btn-primary">Approve &amp; Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
