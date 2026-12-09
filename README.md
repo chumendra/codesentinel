@@ -1,6 +1,6 @@
-# CodeSentinel
+# CodeSentinel — Challenge 4: Developer Tools & AI Engineering
 
-**Theme:** Challenge 4 — Developer Tools & AI Engineering (PromptWars x Rungta University)
+Built for **PromptWars x Rungta University (Challenge 4: Developer Tools & AI Engineering)**.
 
 CodeSentinel is a zero-dependency, security-first AI code review and unit-test generation workbench. Developers paste source code (or load a vulnerable preset), select a language and test framework, and receive severity-ranked security/quality findings, a hardened code patch, and runnable unit tests — paired with an interactive PromptWars PRD & Rubric tracker and Antigravity Submission Checklist.
 

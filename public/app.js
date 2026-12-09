@@ -20,9 +20,11 @@ const PRESETS = {
   xss: {
     language: 'javascript',
     framework: 'node:test',
-    code: `export function renderProfileBio(container, user) {
-  const target = document.querySelector(container);
-  target.innerHTML = \`<div class="bio"><h3>\${user.name}</h3><p>\${user.bio}</p></div>\`;
+    code: `export function ProfileBio({ user }) {
+  return {
+    type: 'div',
+    dangerouslySetInnerHTML: { __html: \`<h3>\${user.name}</h3><p>\${user.bio}</p>\` }
+  };
 }`
   },
   secret: {
@@ -49,7 +51,7 @@ def ping_host(hostname):
 
 const RUBRIC_ITEMS = [
   { id: 'quality', label: 'Code Quality — Modular pure validation, clean error handling, zero unused code' },
-  { id: 'security', label: 'Security — GEMINI_API_KEY strictly on server, input capped at 8,000 chars, zero innerHTML' },
+  { id: 'security', label: 'Security — GEMINI_API_KEY strictly on server, input capped at 8,000 chars, textContent-only DOM rendering' },
   { id: 'efficiency', label: 'Efficiency — Zero external npm dependencies, fast cold start, strict JSON schema output' },
   { id: 'testing', label: 'Testing — 10+ automated node:test unit & API handler tests passing via npm test' },
   { id: 'accessibility', label: 'Accessibility — Skip link, semantic landmarks, labelled controls, ARIA live region, high contrast' },
@@ -104,7 +106,7 @@ Engineers often paste code snippets into generic chat tools that return unstruct
 
 ## Judging Alignment
 1. Code Quality: Modular separation across /lib, /api, /public, /tests.
-2. Security: Server-only API key, input bounds, nosniff/DENY headers, zero innerHTML.
+2. Security: Server-only API key, input bounds, nosniff/DENY headers, textContent-only DOM updates.
 3. Efficiency: Zero npm dependencies, instant cold start, structured JSON schema.
 4. Testing: Automated node:test unit & API handler coverage.
 5. Accessibility: Keyboard-navigable tabs, labelled fields, high-contrast light theme, ARIA live announcements.

@@ -3,9 +3,11 @@
 .env.*
 !.env.example
 
-# Node & Vercel
+# Node & Vercel & Python
 node_modules/
 .vercel/
+.venv/
+__pycache__/
 
 # OS & archives
 .DS_Store
