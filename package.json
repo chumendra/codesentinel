@@ -1,0 +1,14 @@
+{
+  "name": "codesentinel",
+  "version": "1.0.0",
+  "description": "CodeSentinel — AI-powered code security review, fixes, and unit test generator for Challenge 4: Developer Tools & AI Engineering.",
+  "type": "module",
+  "scripts": {
+    "start": "node dev-server.js",
+    "mock": "node dev-server.js --mock",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

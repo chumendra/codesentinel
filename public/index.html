@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeSentinel — AI Security Audit &amp; Unit Test Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CS</span>
+        <div class="brand-text">
+          <span class="brand-name">CodeSentinel</span>
+          <span class="brand-tag">Challenge 4 · Developer Tools &amp; AI Engineering</span>
+        </div>
+      </div>
+
+      <nav class="topnav" aria-label="Primary workspace views" role="tablist">
+        <button
+          type="button"
+          class="nav-tab"
+          role="tab"
+          id="tab-workbench"
+          aria-controls="view-workbench"
+          aria-selected="true"
+          data-view="workbench"
+        >Workbench</button>
+        <button
+          type="button"
+          class="nav-tab"
+          role="tab"
+          id="tab-prd"
+          aria-controls="view-prd"
+          aria-selected="false"
+          tabindex="-1"
+          data-view="prd"
+        >PRD &amp; Rubric</button>
+        <button
+          type="button"
+          class="nav-tab"
+          role="tab"
+          id="tab-studio"
+          aria-controls="view-studio"
+          aria-selected="false"
+          tabindex="-1"
+          data-view="studio"
+        >Antigravity Studio</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="export-pack-btn" class="btn btn-primary">
+          Export Submission Pack
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="main-content" class="main-shell" tabindex="-1">
+    <!-- VIEW 1: WORKBENCH -->
+    <section
+      id="view-workbench"
+      class="workspace-view"
+      role="tabpanel"
+      aria-labelledby="tab-workbench"
+    >
+      <div class="view-header">
+        <div>
+          <h1>Security Audit &amp; Unit Test Workbench</h1>
+          <p class="subtitle">
+            Paste source code or load a vulnerable preset. CodeSentinel runs structured AI auditing, generates a hardened patch, and writes runnable unit tests.
+          </p>
+        </div>
+        <div class="server-pill" id="server-mode-label">Mode: Checking…</div>
+      </div>
+
+      <div class="workbench-grid">
+        <!-- Input Panel -->
+        <section class="panel" aria-labelledby="editor-heading">
+          <div class="panel-header">
+            <h2 id="editor-heading">Source Input</h2>
+            <div class="preset-bar" role="group" aria-label="Load vulnerable code presets">
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="sql">SQL Injection</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="xss">Unsafe HTML</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="secret">Hardcoded Secret</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="cmd">Command Injection</button>
+            </div>
+          </div>
+
+          <form id="review-form" novalidate>
+            <div class="controls-row">
+              <div class="field">
+                <label for="language-select">Language</label>
+                <select id="language-select" name="language" required>
+                  <option value="javascript">JavaScript</option>
+                  <option value="typescript">TypeScript</option>
+                  <option value="python">Python</option>
+                  <option value="java">Java</option>
+                  <option value="go">Go</option>
+                  <option value="sql">SQL</option>
+                  <option value="html">HTML</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="framework-select">Unit Test Framework</label>
+                <select id="framework-select" name="testFramework">
+                  <option value="auto">Auto-detect</option>
+                  <option value="node:test">node:test</option>
+                  <option value="jest">Jest</option>
+                  <option value="vitest">Vitest</option>
+                  <option value="pytest">pytest</option>
+                  <option value="junit">JUnit</option>
+                  <option value="go-test">go test</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="code-input">Source Code (max 8,000 characters)</label>
+                <span id="char-counter" class="mono-meta" aria-live="off">0 / 8,000</span>
+              </div>
+              <textarea
+                id="code-input"
+                name="code"
+                rows="15"
+                spellcheck="false"
+                placeholder="Paste code to audit for security vulnerabilities, reliability issues, and unit tests..."
+                required
+              ></textarea>
+            </div>
+
+            <div id="form-error" class="alert-banner alert-error" role="alert" hidden>
+              <span id="form-error-text"></span>
+              <button type="button" id="retry-btn" class="btn btn-ghost btn-sm">Retry</button>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="analyze-btn" class="btn btn-primary">
+                Run Security Audit
+              </button>
+              <button type="button" id="clear-btn" class="btn btn-secondary">
+                Clear Editor
+              </button>
+            </div>
+          </form>
+
+          <div class="history-section" aria-labelledby="history-heading">
+            <h3 id="history-heading">Recent Local Audits</h3>
+            <ul id="history-list" class="history-list">
+              <li class="muted-empty">No saved audits yet.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Results Panel -->
+        <section class="panel" aria-labelledby="results-heading" aria-live="polite" id="results-panel">
+          <div class="panel-header">
+            <h2 id="results-heading">Audit Results</h2>
+            <div class="panel-actions">
+              <button type="button" id="copy-tests-btn" class="btn btn-secondary btn-sm" disabled>
+                Copy Unit Tests
+              </button>
+              <button type="button" id="copy-patch-btn" class="btn btn-secondary btn-sm" disabled>
+                Copy Patched Code
+              </button>
+            </div>
+          </div>
+
+          <div id="results-empty" class="empty-state">
+            <p class="empty-title">Ready for analysis</p>
+            <p class="empty-copy">
+              Choose a vulnerable snippet preset or paste your own code, then select <strong>Run Security Audit</strong>.
+            </p>
+          </div>
+
+          <div id="results-skeleton" class="skeleton-wrap" hidden aria-hidden="true">
+            <div class="skeleton-box skeleton-summary"></div>
+            <div class="skeleton-box skeleton-card"></div>
+            <div class="skeleton-box skeleton-card"></div>
+          </div>
+
+          <div id="results-content" hidden>
+            <div class="summary-card">
+              <div class="summary-meta">
+                <span id="risk-badge" class="severity-badge">RISK</span>
+                <span id="audit-mode-meta" class="mono-meta"></span>
+              </div>
+              <p id="summary-text" class="summary-text"></p>
+              <div class="score-grid" aria-label="Audit score breakdown">
+                <div class="score-cell">
+                  <span class="score-label">Security</span>
+                  <span id="score-security" class="score-value">--</span>
+                </div>
+                <div class="score-cell">
+                  <span class="score-label">Quality</span>
+                  <span id="score-quality" class="score-value">--</span>
+                </div>
+                <div class="score-cell">
+                  <span class="score-label">Efficiency</span>
+                  <span id="score-efficiency" class="score-value">--</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="subtabs-bar">
+              <div class="segmented" role="tablist" aria-label="Output view">
+                <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-output-tab="findings">
+                  Findings (<span id="findings-count">0</span>)
+                </button>
+                <button type="button" class="seg-btn" role="tab" aria-selected="false" data-output-tab="patch">
+                  Patched Code
+                </button>
+                <button type="button" class="seg-btn" role="tab" aria-selected="false" data-output-tab="tests">
+                  Unit Tests
+                </button>
+              </div>
+
+              <div class="severity-filters" id="severity-filters" role="group" aria-label="Filter findings by severity">
+                <button type="button" class="filter-btn active" data-severity="all">All</button>
+                <button type="button" class="filter-btn" data-severity="critical">Critical</button>
+                <button type="button" class="filter-btn" data-severity="high">High</button>
+                <button type="button" class="filter-btn" data-severity="medium">Medium</button>
+                <button type="button" class="filter-btn" data-severity="low">Low</button>
+              </div>
+            </div>
+
+            <div id="output-findings" class="output-pane">
+              <ul id="findings-list" class="findings-list"></ul>
+            </div>
+
+            <div id="output-patch" class="output-pane" hidden>
+              <pre class="code-block"><code id="patched-code-block"></code></pre>
+            </div>
+
+            <div id="output-tests" class="output-pane" hidden>
+              <pre class="code-block"><code id="tests-code-block"></code></pre>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PRD & 9.9/10 RUBRIC -->
+    <section
+      id="view-prd"
+      class="workspace-view"
+      role="tabpanel"
+      aria-labelledby="tab-prd"
+      hidden
+    >
+      <div class="view-header">
+        <div>
+          <h1>PromptWars PRD &amp; 9.9/10 Judging Rubric</h1>
+          <p class="subtitle">
+            Challenge 4 execution plan aligned with the 10:10 AM–5:30 PM solo schedule, 2-attempt latest-score-counts rule, and 6 evaluation criteria.
+          </p>
+        </div>
+        <div class="panel-actions">
+          <button type="button" id="copy-prd-btn" class="btn btn-secondary">Copy PRD Markdown</button>
+          <button type="button" id="download-prd-btn" class="btn btn-primary">Download PRD.md</button>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <section class="panel" aria-labelledby="rubric-heading">
+          <div class="panel-header">
+            <h2 id="rubric-heading">6-Parameter Readiness Self-Audit</h2>
+            <span id="rubric-score-label" class="mono-meta">0 / 6 verified</span>
+          </div>
+          <p class="panel-desc">Track verification across all automated judging parameters (saved automatically in browser storage).</p>
+          <ul id="rubric-list" class="checklist"></ul>
+        </section>
+
+        <section class="panel" aria-labelledby="timeline-heading">
+          <div class="panel-header">
+            <h2 id="timeline-heading">Solo Build Gates &amp; Rules</h2>
+            <span class="mono-meta">Target: 4:45 PM</span>
+          </div>
+          <div class="timeline-list">
+            <div class="timeline-item">
+              <strong>10:10 AM – 1:50 PM · Core Build &amp; Scope Freeze</strong>
+              <p>Lock schema, server validation, accessible UI, live Gemini API integration, and automated tests before submissions open.</p>
+            </div>
+            <div class="timeline-item">
+              <strong>2:00 PM · Attempt 1 Verified Submission</strong>
+              <p>Confirm public GitHub repo (1 branch <code>main</code>, &lt;10 MB, <code>.git</code> URL), incognito + mobile-data live URL, and public LinkedIn post.</p>
+            </div>
+            <div class="timeline-item">
+              <strong>2:00 PM – 4:45 PM · Attempt 2 (Only if Verified Better)</strong>
+              <p>Latest score counts, not best. Only submit Attempt 2 after all unit tests pass and live URL smoke checks succeed.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ANTIGRAVITY STUDIO & CHECKLIST -->
+    <section
+      id="view-studio"
+      class="workspace-view"
+      role="tabpanel"
+      aria-labelledby="tab-studio"
+      hidden
+    >
+      <div class="view-header">
+        <div>
+          <h1>Antigravity Studio &amp; 4:45 PM Submission Gate</h1>
+          <p class="subtitle">
+            Phase-by-phase build prompts, non-negotiable disqualifier checks, and a Challenge 4 LinkedIn post generator.
+          </p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <section class="panel" aria-labelledby="gate-heading">
+          <div class="panel-header">
+            <h2 id="gate-heading">Disqualifier &amp; Submission Checklist</h2>
+            <span id="gate-count-label" class="mono-meta">0 / 8 clear</span>
+          </div>
+          <ul id="gate-checklist" class="checklist"></ul>
+        </section>
+
+        <section class="panel" aria-labelledby="linkedin-heading">
+          <div class="panel-header">
+            <h2 id="linkedin-heading">Public LinkedIn Post Builder</h2>
+            <button type="button" id="copy-linkedin-btn" class="btn btn-primary btn-sm">Copy Post</button>
+          </div>
+          <div class="field">
+            <label for="live-url-input">Deployed Public URL</label>
+            <input
+              id="live-url-input"
+              type="url"
+              placeholder="https://codesentinel-demo.vercel.app"
+              value=""
+            >
+          </div>
+          <div class="field">
+            <label for="linkedin-output">Generated Challenge 4 Post</label>
+            <textarea id="linkedin-output" rows="10" readonly></textarea>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel studio-prompts-panel" aria-labelledby="prompts-heading">
+        <div class="panel-header">
+          <h2 id="prompts-heading">Phase-by-Phase Antigravity Prompts</h2>
+        </div>
+        <div id="phase-prompts-list" class="prompts-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

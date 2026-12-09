@@ -1,0 +1,17 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Node & Vercel
+node_modules/
+.vercel/
+
+# OS & archives
+.DS_Store
+Thumbs.db
+*.zip
+
+# Local separate subfolder (prevents committing 120MB .venv over 10MB repo limit)
+codesential/
+
